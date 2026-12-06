@@ -65,4 +65,22 @@
     var valid = m && Array.prototype.some.call(chips, function (c) { return c.getAttribute("data-f") === m[1]; });
     apply(valid ? m[1] : "tous");
   }
+
+  // mise à jour automatique à minuit (heure de Paris) : « Bientôt » devient « Vidéo publiée » à la date prévue
+  (function () {
+    var mois = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
+    var now = new Date();
+    var p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+    document.querySelectorAll("[data-pub]").forEach(function (el) {
+      var d = el.getAttribute("data-pub");
+      if (d <= p) {
+        var q = d.split("-");
+        el.className = "st st-ok";
+        el.textContent = "Vidéo publiée · " + parseInt(q[2], 10) + " " + mois[parseInt(q[1], 10) - 1] + " " + q[0];
+        var a = document.createElement("a");
+        a.className = "lnk"; a.href = "https://www.youtube.com/@savoirbrut-fr/shorts"; a.target = "_blank"; a.rel = "me noopener"; a.textContent = "Voir sur YouTube";
+        el.parentNode.appendChild(a);
+      }
+    });
+  })();
 })();
