@@ -66,14 +66,16 @@
     apply(valid ? m[1] : "tous");
   }
 
-  // mise à jour automatique à minuit (heure de Paris) : « Bientôt » devient « Vidéo publiée » à la date prévue
+  // mise à jour automatique à 18h (heure de Paris, heure de sortie sur YouTube) : « Bientôt » devient « Vidéo publiée » à la date prévue
   (function () {
     var mois = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
     var now = new Date();
-    var p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
+    var g = function (t) { return parts.filter(function (x) { return x.type === t; })[0].value; };
+    var p = g("year") + "-" + g("month") + "-" + g("day"), h = parseInt(g("hour"), 10);
     document.querySelectorAll("[data-pub]").forEach(function (el) {
       var d = el.getAttribute("data-pub");
-      if (d <= p) {
+      if (d < p || (d === p && h >= 18)) {
         var q = d.split("-");
         el.className = "st st-ok";
         el.textContent = "Vidéo publiée · " + parseInt(q[2], 10) + " " + mois[parseInt(q[1], 10) - 1] + " " + q[0];
