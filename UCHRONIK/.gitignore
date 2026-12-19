@@ -1,0 +1,9 @@
+# Secrets : ne jamais versionner
+.env
+.env.*
+auth.json
+.apinex/
+*.key
+*.pem
+secrets*
+node_modules/
