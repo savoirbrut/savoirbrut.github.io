@@ -44,7 +44,7 @@ async function rpc(method, id, params) {
         const { value, done } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
-        const dataLine = buffer.split("\\n").find((line) => line.startsWith("data:"));
+        const dataLine = buffer.split(/\r?\n/).find((line) => line.startsWith("data:"));
         if (dataLine) {
           await reader.cancel();
           return JSON.parse(dataLine.slice(5).trim());
