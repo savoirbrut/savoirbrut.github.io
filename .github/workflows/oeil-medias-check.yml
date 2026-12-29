@@ -25,5 +25,7 @@ jobs:
           cache-dependency-path: loeil-francais/mcp/package.json
       - run: npm install
       - run: npm run typecheck
+      - name: Audit production dependencies
+        run: npm audit --omit=dev
       - name: Smoke-test media source APIs
         run: node scripts/smoke-test.mjs
