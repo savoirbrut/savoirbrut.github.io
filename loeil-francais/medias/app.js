@@ -30,7 +30,7 @@ async function commonsSearch(q,kind){
 }
 async function archiveSearch(q,kind){
  const media=kind==="video"?' AND mediatype:movies':kind==="image"?' AND mediatype:image':' AND (mediatype:movies OR mediatype:image)';
- const params=new URLSearchParams({q:"("+q+")"+media,fl[]:"identifier,title,description,date,mediatype",rows:"18",output:"json"});
+ const params=new URLSearchParams({q:"("+q+")"+media,"fl[]":"identifier,title,description,date,mediatype",rows:"18",output:"json"});
  const res=await fetch("https://archive.org/advancedsearch.php?"+params);
  if(!res.ok)throw new Error("Internet Archive indisponible");
  const data=await res.json();
