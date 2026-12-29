@@ -9,7 +9,12 @@ type Media = {
   date?: string; attribution?: string;
 };
 
-const clean = (value: unknown) => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const clean = (value: unknown) => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();\n\nconst isCompatibleLicense = (value: string) => {
+  const normalized = value.toLowerCase();
+  if (/(not|no|non)[\s_-]+public[\s_-]+domain|all rights reserved|copyright|unknown|restricted/.test(normalized)) return false;
+  return /creativecommons\.org\/(licenses\/(by|by-sa)\/|publicdomain\/zero\/)/i.test(value)
+    || /\bpublic[\s_-]+domain\b/i.test(normalized);
+};
 
 async function searchCommons(query: string, mediaType: string): Promise<Media[]> {
   const params = new URLSearchParams({
@@ -99,7 +104,7 @@ function createServer() {
       if (source !== "commons") tasks.push(searchArchive(query, media_type));
       const settled = await Promise.allSettled(tasks);
       const results = settled.flatMap(result => result.status === "fulfilled" ? result.value : []);
-      const failures = settled.filter(result => result.status === "rejected").length;
+      const failures = settled.flatMap((result, index) => result.status === "rejected" ? [source === "both" ? (index === 0 ? "Wikimedia Commons" : "Internet Archive") : source === "commons" ? "Wikimedia Commons" : "Internet Archive"] : []);
       return {
         content: [{
           type: "text",
