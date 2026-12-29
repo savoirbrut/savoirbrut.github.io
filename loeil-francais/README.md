@@ -26,5 +26,10 @@ Le dépôt GitHub héberge le code, la documentation, les métadonnées et les i
 ## Neutralité du moteur de montage
 Aucun choix n'est fait à ce stade entre Remotion et un autre outil. Le service média devra fournir des fichiers et des métadonnées dans un format standard afin de rester compatible avec plusieurs moteurs.
 
+## Éléments créés
+- Interface de recherche dans Wikimedia Commons et Internet Archive : `medias/`.
+- Premier serveur MCP distant en code source : `mcp/`, avec l'outil `search_news_media`.
+- Vérification TypeScript automatisée par GitHub Actions.
+
 ## Statut
-Phase 1 — socle documentaire et catalogue initial. Aucun téléchargement automatique ni connecteur Claude n'est encore déclaré opérationnel.
+Phase 2 — interface de recherche et code initial du serveur MCP créés. Le serveur MCP n'est pas encore déployé et aucun connecteur Claude n'est encore opérationnel. La recherche de vidéos de témoins sur les réseaux sociaux, le stockage centralisé et le transfert de fichiers vers le montage restent à construire.
