@@ -21,6 +21,21 @@ async function waitForServer() {
   throw new Error("Wrangler did not become ready: " + output);
 }
 
+async function notifyInitialized() {
+  const response = await fetch(baseUrl + "/mcp", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "accept": "application/json, text/event-stream",
+      "MCP-Protocol-Version": "2025-03-26"
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error("notifications/initialized failed: HTTP " + response.status);
+  response.body?.cancel().catch(() => {});
+}
+
 async function rpc(method, id, params) {
   const response = await fetch(baseUrl + "/mcp", {
     method: "POST",
@@ -30,7 +45,7 @@ async function rpc(method, id, params) {
       ...(method === "initialize" ? {} : { "MCP-Protocol-Version": "2025-03-26" })
     },
     body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
-    signal: AbortSignal.timeout(60000)
+    signal: AbortSignal.timeout(30000)
   });
   if (!response.ok) {
     const body = await response.text();
@@ -70,6 +85,8 @@ try {
   });
   if (initialized.error) throw new Error("MCP initialize error: " + JSON.stringify(initialized.error));
   console.log("MCP initialize: ok");
+  await notifyInitialized();
+  console.log("MCP initialized notification: ok");
 
   const listed = await rpc("tools/list", 2, {});
   const toolNames = (listed.result?.tools ?? []).map((tool) => tool.name);
