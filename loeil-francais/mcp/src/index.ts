@@ -32,7 +32,7 @@ async function searchCommons(query: string, mediaType: string): Promise<Media[]>
     const isVideo = mime.startsWith("video/") || /\.(mp4|webm|ogv)$/i.test(info.url ?? "");
     const license = clean(meta.LicenseShortName?.value || meta.License?.value || "Unknown");
     const licenseUrl = clean(meta.LicenseUrl?.value || "");
-    const rightsOk = /public.?domain|creativecommons\.org\/(licenses\/(by|by-sa)\/|publicdomain\/zero)/i.test(license + " " + licenseUrl);
+    const rightsOk = isCompatibleLicense(license + " " + licenseUrl);
     return {
       title: clean(raw.title).replace(/^File:/, ""),
       description: clean(meta.ImageDescription?.value || ""),
@@ -64,7 +64,7 @@ async function searchArchive(query: string, mediaType: string): Promise<Media[]>
         const metadata: any = await mr.json();
         const m = metadata.metadata ?? {};
         const licenseRef = String(m.licenseurl || m.license || m.rights || "");
-        const rightsOk = /creativecommons\.org\/(licenses\/(by|by-sa)\/|publicdomain\/zero)|public.?domain/i.test(licenseRef);
+        const rightsOk = isCompatibleLicense(licenseRef);
         license = licenseRef || license;
         attribution = clean(m.creator || "");
         const extension = doc.mediatype === "movies" ? /\.(mp4|webm|mov|m4v)$/i : /\.(jpg|jpeg|png|webp)$/i;
