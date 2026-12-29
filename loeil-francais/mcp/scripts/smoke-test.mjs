@@ -24,7 +24,7 @@ for (const [key, value] of Object.entries({
 })) commonsUrl.searchParams.set(key, value);
 
 const archiveUrl = new URL("https://archive.org/advancedsearch.php");
-archiveUrl.searchParams.set("q", '(Emmanuel Macron) AND (mediatype:movies OR mediatype:image)');
+archiveUrl.searchParams.set("q", '(Paris) AND (mediatype:movies OR mediatype:image)');
 for (const field of ["identifier", "title", "date", "mediatype"]) archiveUrl.searchParams.append("fl[]", field);
 archiveUrl.searchParams.set("rows", "2");
 archiveUrl.searchParams.set("output", "json");
