@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://savoirbrut.github.io/loeil-francais/catalogue/media.schema.json",
+  "title": "ŒIL MÉDIAS resource",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "media_type",
+    "category",
+    "source_url",
+    "rights_status",
+    "verification_status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "media_type": {
+      "enum": [
+        "image",
+        "video",
+        "audio",
+        "document",
+        "map"
+      ]
+    },
+    "category": {
+      "enum": [
+        "personality",
+        "country",
+        "city",
+        "landmark",
+        "institution",
+        "event",
+        "archive",
+        "witness",
+        "press",
+        "other"
+      ]
+    },
+    "subjects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "location": {
+      "type": "string"
+    },
+    "event_date": {
+      "type": "string"
+    },
+    "published_at": {
+      "type": "string"
+    },
+    "captured_at": {
+      "type": "string"
+    },
+    "source_name": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "direct_media_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "stored_media_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "thumbnail_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "rights_status": {
+      "enum": [
+        "public_domain",
+        "cc0",
+        "cc_by",
+        "cc_by_sa",
+        "licensed",
+        "permission_granted",
+        "editorial_only",
+        "unknown",
+        "restricted"
+      ]
+    },
+    "license_details": {
+      "type": "string"
+    },
+    "attribution_required": {
+      "type": "boolean"
+    },
+    "attribution_text": {
+      "type": "string"
+    },
+    "permission_evidence_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "verification_status": {
+      "enum": [
+        "verified",
+        "partially_verified",
+        "unverified",
+        "rejected"
+      ]
+    },
+    "archive_label_required": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "added_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}
