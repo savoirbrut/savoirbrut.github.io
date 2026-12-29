@@ -21,7 +21,9 @@ Le workflow GitHub Actions exécute aussi un test de réponse des deux API exter
 
 ## Hébergement dynamique
 
-Le projet est préparé pour Cloudflare Workers, mais le déploiement n'a pas encore été effectué. Il faut un compte Cloudflare et une autorisation du propriétaire du compte. GitHub Pages ne remplace pas cet hébergement dynamique.\n\nLe plan Workers Free documenté comprend actuellement 100 000 requêtes par jour et 10 ms de CPU par invocation. Le stockage R2 inclut actuellement 10 Go-mois, 1 million d'opérations de classe A et 10 millions de classe B par mois, sans frais de sortie réseau. Ces quotas peuvent suffire au prototype de recherche et à une petite bibliothèque, mais ils ne garantissent pas un stockage vidéo illimité. Les quotas et tarifs doivent être revérifiés dans le compte avant activation.
+Le projet est préparé pour Cloudflare Workers, mais le déploiement n'a pas encore été effectué. Il faut un compte Cloudflare et une autorisation du propriétaire du compte. GitHub Pages ne remplace pas cet hébergement dynamique.
+
+Le plan Workers Free documenté comprend actuellement 100 000 requêtes par jour et 10 ms de CPU par invocation. Le stockage R2 inclut actuellement 10 Go-mois, 1 million d'opérations de classe A et 10 millions de classe B par mois, sans frais de sortie réseau. Ces quotas peuvent suffire au prototype de recherche et à une petite bibliothèque, mais ils ne garantissent pas un stockage vidéo illimité. Les quotas et tarifs doivent être revérifiés dans le compte avant activation.
 
 Après déploiement, vérifier :
 - `https://<worker>.workers.dev/health`
