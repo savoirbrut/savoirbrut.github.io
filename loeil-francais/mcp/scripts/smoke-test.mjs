@@ -15,7 +15,7 @@ for (const [key, value] of Object.entries({
   format: "json",
   origin: "*",
   generator: "search",
-  gsrsearch: "Emmanuel Macron",
+  gsrsearch: "Paris",
   gsrnamespace: "6",
   gsrlimit: "2",
   prop: "imageinfo",
@@ -36,8 +36,9 @@ const [commons, archive] = await Promise.all([
 
 const commonsCount = Object.keys(commons.query?.pages ?? {}).length;
 const archiveCount = archive.response?.docs?.length ?? 0;
-if (commonsCount === 0) throw new Error("Wikimedia Commons: no test results returned");
-if (archiveCount === 0) throw new Error("Internet Archive: no test results returned");
+if (commons.error) throw new Error("Wikimedia Commons API error: " + JSON.stringify(commons.error));
+if (commonsCount === 0) throw new Error("Wikimedia Commons: no test results returned for broad query Paris");
+if (archiveCount === 0) throw new Error("Internet Archive: no test results returned for broad query Paris");
 
 console.log(JSON.stringify({
   status: "ok",
