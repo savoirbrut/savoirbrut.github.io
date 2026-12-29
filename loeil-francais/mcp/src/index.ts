@@ -57,7 +57,7 @@ async function searchCommons(query: string, mediaType: string): Promise<Media[]>
 
 async function searchArchive(query: string, mediaType: string): Promise<Media[]> {
   const mediaFilter = mediaType === "video" ? " AND mediatype:movies" : mediaType === "image" ? " AND mediatype:image" : " AND (mediatype:movies OR mediatype:image)";
-  const params = new URLSearchParams({ q: "(" + query + ")" + mediaFilter, "fl[]": "identifier,title,description,date,mediatype", rows: "5", output: "json" });
+  const params = new URLSearchParams({ q: "(" + query + ")" + mediaFilter, "fl[]": "identifier,title,description,date,mediatype", rows: "3", output: "json" });
   const response = await externalFetch("https://archive.org/advancedsearch.php?" + params);
   if (!response.ok) throw new Error("Internet Archive search failed");
   const json: any = await response.json();
