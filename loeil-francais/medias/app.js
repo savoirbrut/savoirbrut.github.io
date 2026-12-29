@@ -42,9 +42,9 @@ async function archiveSearch(q,kind){
    if(mr.ok){
     const md=await mr.json(),m=md.metadata||{};
     const lic=String(m.licenseurl||m.license||m.rights||"");
-    const allowed=/creativecommons\\.org\\/(licenses\\/(by|by-sa)\\/|publicdomain\\/zero\\/)|creativecommons\\.org\\/publicdomain\\/zero|public.?domain/i.test(lic);
+    const allowed=/creativecommons\.org\/(licenses\/(by|by-sa)\/|publicdomain\/zero\/)|creativecommons\.org\/publicdomain\/zero|public.?domain/i.test(lic);
     const files=md.files||[];
-    const ext=d.mediatype==="movies"?/\\.(mp4|webm|mov|m4v)$/i:/\\.(jpg|jpeg|png|webp)$/i;
+    const ext=d.mediatype==="movies"?/\.(mp4|webm|mov|m4v)$/i:/\.(jpg|jpeg|png|webp)$/i;
     const candidate=files.find(x=>ext.test(x.name||"")&&!x.name.endsWith("_thumb.jpg")&&Number(x.size||0)>0);
     if(candidate&&allowed)downloadUrl="https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+candidate.name.split("/").map(encodeURIComponent).join("/");
     if(lic)license=lic;
