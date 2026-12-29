@@ -1,0 +1,48 @@
+const timeout = (ms) => AbortSignal.timeout(ms);
+
+async function getJson(label, url) {
+  const response = await fetch(url, {
+    headers: { "User-Agent": "OeilMediasSmokeTest/0.1 (GitHub Actions)" },
+    signal: timeout(15000)
+  });
+  if (!response.ok) throw new Error(`${label}: HTTP ${response.status}`);
+  return response.json();
+}
+
+const commonsUrl = new URL("https://commons.wikimedia.org/w/api.php");
+for (const [key, value] of Object.entries({
+  action: "query",
+  format: "json",
+  origin: "*",
+  generator: "search",
+  gsrsearch: "Emmanuel Macron",
+  gsrnamespace: "6",
+  gsrlimit: "2",
+  prop: "imageinfo",
+  iiprop: "url|extmetadata|mime",
+  iiurlwidth: "320"
+})) commonsUrl.searchParams.set(key, value);
+
+const archiveUrl = new URL("https://archive.org/advancedsearch.php");
+archiveUrl.searchParams.set("q", '(Emmanuel Macron) AND (mediatype:movies OR mediatype:image)');
+for (const field of ["identifier", "title", "date", "mediatype"]) archiveUrl.searchParams.append("fl[]", field);
+archiveUrl.searchParams.set("rows", "2");
+archiveUrl.searchParams.set("output", "json");
+
+const [commons, archive] = await Promise.all([
+  getJson("Wikimedia Commons", commonsUrl),
+  getJson("Internet Archive", archiveUrl)
+]);
+
+const commonsCount = Object.keys(commons.query?.pages ?? {}).length;
+const archiveCount = archive.response?.docs?.length ?? 0;
+if (commonsCount === 0) throw new Error("Wikimedia Commons: no test results returned");
+if (archiveCount === 0) throw new Error("Internet Archive: no test results returned");
+
+console.log(JSON.stringify({
+  status: "ok",
+  checks: [
+    { source: "Wikimedia Commons", results: commonsCount },
+    { source: "Internet Archive", results: archiveCount }
+  ]
+}, null, 2));
