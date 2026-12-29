@@ -1,23 +1,48 @@
 # État technique — ŒIL MÉDIAS
 
-## Phase 2 : interface de recherche
-La page `/loeil-francais/medias/` interroge directement :
-- Wikimedia Commons via son API MediaWiki (résultats, miniatures, URL du fichier et métadonnées de licence lorsqu'elles existent) ;
-- Internet Archive via son API Advanced Search (métadonnées et fiche de l'élément).
+## Phase 2 — interface et premier serveur MCP
 
-## Ce que cette version fait
-- Recherche à la demande dans deux catalogues externes.
-- Affiche les aperçus, les sources et les informations de droits disponibles.
-- Donne accès à la fiche source et, pour Commons, au fichier original exposé par l'API.
-- Ne copie pas automatiquement les fichiers dans GitHub.
-- Ne certifie pas qu'un fichier est adapté à une actualité précise.
+L'interface statique de recherche est disponible dans `medias/`. Elle interroge Wikimedia Commons et Internet Archive.
 
-## Limites actuelles
-- Cette page n'est pas encore un serveur MCP et Claude ne peut pas encore l'appeler comme un outil dédié.
-- Elle ne garantit pas la découverte de publications sociales très récentes ou de vidéos de témoins.
-- Internet Archive exige une vérification des droits sur chaque élément.
-- Aucun téléchargement automatique, stockage média externe ou transfert au moteur vidéo n'est encore activé.
-- GitHub Pages sert des fichiers statiques ; il ne fait pas tourner un serveur de recherche MCP dynamique.
+Le serveur MCP TypeScript est préparé dans `mcp/`. Il expose `search_news_media` sur `/mcp` en Streamable HTTP stateless et un contrôle de santé sur `/health`.
 
-## Prochaine phase
-Déployer un service backend (MCP + API) sur un hébergeur compatible, ajouter des sources officielles et des connecteurs de stockage, puis tester le flux complet depuis Claude. Le choix du stockage et de l'hébergement devra tenir compte des quotas gratuits, de la taille des vidéos et de l'authentification.
+## Tests automatisés
+
+Le workflow GitHub Actions `.github/workflows/oeil-medias-check.yml` :
+- installe les dépendances ;
+- vérifie le typage TypeScript ;
+- interroge en direct les API Wikimedia Commons et Internet Archive avec une recherche de contrôle ;
+- vérifie que les API répondent et renvoient des résultats.
+
+Un test précédent a confirmé le passage du typecheck mais a échoué sur une requête Wikimedia trop restrictive. La requête de contrôle a été élargie à « Paris » ; le résultat de la nouvelle exécution doit encore être confirmé.
+
+## Ce qui fonctionne dans le prototype
+
+- Recherche d'archives dans Wikimedia Commons et Internet Archive.
+- Métadonnées, sources, miniatures, dates et informations de licence disponibles.
+- Liens directs de fichiers uniquement lorsque la licence détectée semble compatible.
+- Code MCP en lecture seule, sans publication ni modification des sources.
+- Vérification TypeScript automatisée et tests API en CI.
+
+## Limites et sécurité
+
+- Le serveur MCP n'est pas encore déployé sur un hébergeur dynamique.
+- GitHub Pages ne fait tourner que l'interface statique ; il n'héberge pas le serveur MCP.
+- Aucune authentification ni limitation de débit n'est encore activée. Ne pas exposer le prototype publiquement avant d'avoir choisi et configuré une protection adaptée.
+- Aucun stockage R2, téléchargement centralisé ou transfert vers un moteur de montage n'est encore activé.
+- Les réseaux sociaux et les vidéos de témoins ne sont pas encore connectés.
+- Les licences détectées doivent être vérifiées humainement ; une image trouvée n'est pas une preuve qu'elle représente l'événement décrit.
+
+## Architecture cible
+
+GitHub conserve le code et la documentation. Un hébergeur dynamique exécute le serveur MCP. Une couche de stockage média séparée conservera, après validation des droits, les fichiers réellement réutilisables et leurs attributions. Le serveur devra rester indépendant du moteur de montage.
+
+Le même endpoint MCP pourra être déclaré séparément dans plusieurs clients compatibles, notamment ChatGPT et Claude, sous réserve de leurs capacités et réglages de connexion. Connecter un client ne réserve pas l'endpoint à ce client.
+
+## Prochaines étapes
+
+1. Confirmer les tests API et traiter les alertes de dépendances.
+2. Ajouter les contrôles de sécurité et les tests du protocole MCP.
+3. Préparer l'intégration du stockage et le registre de provenance/licence.
+4. Déployer sur un hébergeur dynamique après autorisation du propriétaire du compte.
+5. Tester l'endpoint réel dans chaque client séparément.
