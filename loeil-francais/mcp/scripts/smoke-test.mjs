@@ -1,12 +1,31 @@
 const timeout = (ms) => AbortSignal.timeout(ms);
 
 async function getJson(label, url) {
-  const response = await fetch(url, {
-    headers: { "User-Agent": "OeilMediasSmokeTest/0.1 (GitHub Actions)" },
-    signal: timeout(15000)
-  });
-  if (!response.ok) throw new Error(`${label}: HTTP ${response.status}`);
-  return response.json();
+  let lastError;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { "User-Agent": "OeilMediasSmokeTest/0.1 (GitHub Actions)" },
+        signal: timeout(15000)
+      });
+      if (!response.ok) {
+        if (response.status === 429 || response.status >= 500) {
+          throw new Error(`${label}: temporary HTTP ${response.status}`);
+        }
+        throw new Error(`${label}: HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      if (data.error?.code === "cirrussearch-too-busy-error") {
+        throw new Error(`${label}: Wikimedia search temporarily busy`);
+      }
+      return data;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 3) break;
+      await new Promise((resolve) => setTimeout(resolve, 1000 * (2 ** attempt)));
+    }
+  }
+  throw lastError ?? new Error(label + ": request failed");
 }
 
 const commonsUrl = new URL("https://commons.wikimedia.org/w/api.php");
