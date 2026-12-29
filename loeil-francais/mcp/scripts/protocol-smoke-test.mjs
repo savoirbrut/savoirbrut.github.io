@@ -60,10 +60,17 @@ async function rpc(method, id, params) {
         const { value, done } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
-        const dataLine = buffer.split(/\r?\n/).find((line) => line.startsWith("data:"));
-        if (dataLine) {
+        const eventEnd = buffer.search(/\r?\n\r?\n/);
+        if (eventEnd >= 0) {
+          const eventText = buffer.slice(0, eventEnd);
+          const data = eventText
+            .split(/\r?\n/)
+            .filter((line) => line.startsWith("data:"))
+            .map((line) => line.slice(5).trim())
+            .join("\n");
           reader.cancel().catch(() => {});
-          return JSON.parse(dataLine.slice(5).trim());
+          if (!data) throw new Error(method + " returned an empty MCP event");
+          return JSON.parse(data);
         }
       }
     } finally {
