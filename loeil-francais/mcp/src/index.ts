@@ -9,7 +9,9 @@ type Media = {
   date?: string; attribution?: string;
 };
 
-const clean = (value: unknown) => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();\n\nconst isCompatibleLicense = (value: string) => {
+const clean = (value: unknown) => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+const isCompatibleLicense = (value: string) => {
   const normalized = value.toLowerCase();
   if (/(not|no|non)[\s_-]+public[\s_-]+domain|all rights reserved|copyright|unknown|restricted/.test(normalized)) return false;
   return /creativecommons\.org\/(licenses\/(by|by-sa)\/|publicdomain\/zero\/)/i.test(value)
