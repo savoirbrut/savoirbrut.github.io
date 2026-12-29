@@ -11,6 +11,11 @@ type Media = {
 
 const clean = (value: unknown) => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
+const externalFetch = (url: string) => fetch(url, {
+  headers: { "User-Agent": "OeilMedias/0.1" },
+  signal: AbortSignal.timeout(15000)
+});
+
 const isCompatibleLicense = (value: string) => {
   const normalized = value.toLowerCase();
   if (/(not|no|non)[\s_-]+public[\s_-]+domain|all rights reserved|copyright|unknown|restricted/.test(normalized)) return false;
@@ -24,7 +29,7 @@ async function searchCommons(query: string, mediaType: string): Promise<Media[]>
     gsrsearch: query, gsrnamespace: "6", gsrlimit: "12",
     prop: "imageinfo", iiprop: "url|extmetadata|mime", iiurlwidth: "480"
   });
-  const response = await fetch("https://commons.wikimedia.org/w/api.php?" + params);
+  const response = await externalFetch("https://commons.wikimedia.org/w/api.php?" + params);
   if (!response.ok) throw new Error("Wikimedia Commons search failed");
   const json: any = await response.json();
   return Object.values(json.query?.pages ?? {}).map((raw: any) => {
@@ -53,7 +58,7 @@ async function searchCommons(query: string, mediaType: string): Promise<Media[]>
 async function searchArchive(query: string, mediaType: string): Promise<Media[]> {
   const mediaFilter = mediaType === "video" ? " AND mediatype:movies" : mediaType === "image" ? " AND mediatype:image" : " AND (mediatype:movies OR mediatype:image)";
   const params = new URLSearchParams({ q: "(" + query + ")" + mediaFilter, "fl[]": "identifier,title,description,date,mediatype", rows: "5", output: "json" });
-  const response = await fetch("https://archive.org/advancedsearch.php?" + params);
+  const response = await externalFetch("https://archive.org/advancedsearch.php?" + params);
   if (!response.ok) throw new Error("Internet Archive search failed");
   const json: any = await response.json();
   return Promise.all((json.response?.docs ?? []).map(async (doc: any) => {
@@ -61,7 +66,7 @@ async function searchArchive(query: string, mediaType: string): Promise<Media[]>
     let license = "Unknown — check item rights";
     let attribution = "";
     try {
-      const mr = await fetch("https://archive.org/metadata/" + encodeURIComponent(doc.identifier));
+      const mr = await externalFetch("https://archive.org/metadata/" + encodeURIComponent(doc.identifier));
       if (mr.ok) {
         const metadata: any = await mr.json();
         const m = metadata.metadata ?? {};
