@@ -28,16 +28,34 @@ async function rpc(method, id, params) {
       "content-type": "application/json",
       "accept": "application/json, text/event-stream"
     },
-    body: JSON.stringify({ jsonrpc: "2.0", id, method, params })
+    body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+    signal: AbortSignal.timeout(60000)
   });
-  const body = await response.text();
-  if (!response.ok) throw new Error(method + " failed: HTTP " + response.status + " " + body);
-  if (response.headers.get("content-type")?.includes("text/event-stream")) {
-    const dataLine = body.split("\n").find((line) => line.startsWith("data:"));
-    if (!dataLine) throw new Error(method + " returned no SSE data: " + body);
-    return JSON.parse(dataLine.slice(5).trim());
+  if (!response.ok) {
+    const body = await response.text();
+    throw new Error(method + " failed: HTTP " + response.status + " " + body);
   }
-  return JSON.parse(body);
+  if (response.headers.get("content-type")?.includes("text/event-stream")) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const dataLine = buffer.split("\\n").find((line) => line.startsWith("data:"));
+        if (dataLine) {
+          await reader.cancel();
+          return JSON.parse(dataLine.slice(5).trim());
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    throw new Error(method + " returned no MCP event: " + buffer);
+  }
+  return JSON.parse(await response.text());
 }
 
 try {
