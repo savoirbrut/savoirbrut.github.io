@@ -26,7 +26,8 @@ async function rpc(method, id, params) {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "accept": "application/json, text/event-stream"
+      "accept": "application/json, text/event-stream",
+      ...(method === "initialize" ? {} : { "MCP-Protocol-Version": "2025-03-26" })
     },
     body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
     signal: AbortSignal.timeout(60000)
@@ -46,7 +47,7 @@ async function rpc(method, id, params) {
         buffer += decoder.decode(value, { stream: true });
         const dataLine = buffer.split(/\r?\n/).find((line) => line.startsWith("data:"));
         if (dataLine) {
-          await reader.cancel();
+          reader.cancel().catch(() => {});
           return JSON.parse(dataLine.slice(5).trim());
         }
       }
@@ -68,9 +69,11 @@ try {
     clientInfo: { name: "oeil-medias-ci", version: "0.1.0" }
   });
   if (initialized.error) throw new Error("MCP initialize error: " + JSON.stringify(initialized.error));
+  console.log("MCP initialize: ok");
 
   const listed = await rpc("tools/list", 2, {});
   const toolNames = (listed.result?.tools ?? []).map((tool) => tool.name);
+  console.log("MCP tools/list: " + toolNames.join(", "));
   if (!toolNames.includes("search_news_media")) {
     throw new Error("search_news_media missing from tools/list: " + JSON.stringify(toolNames));
   }
@@ -82,6 +85,7 @@ try {
   if (called.error || called.result?.isError) {
     throw new Error("search_news_media call failed: " + JSON.stringify(called));
   }
+  console.log("MCP tools/call: response received");
   const textBlock = (called.result?.content ?? []).find((item) => item.type === "text");
   if (!textBlock?.text) throw new Error("search_news_media returned no text content");
 
