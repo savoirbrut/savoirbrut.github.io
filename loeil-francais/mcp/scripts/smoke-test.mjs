@@ -15,7 +15,7 @@ async function getJson(label, url) {
         throw new Error(`${label}: HTTP ${response.status}`);
       }
       const data = await response.json();
-      if (data.error?.code === "cirrussearch-too-busy-error") {
+      if (data.error?.code === "cirrussearch-too-busy-error" && attempt < 3) {
         throw new Error(`${label}: Wikimedia search temporarily busy`);
       }
       return data;
@@ -55,14 +55,15 @@ const [commons, archive] = await Promise.all([
 
 const commonsCount = Object.keys(commons.query?.pages ?? {}).length;
 const archiveCount = archive.response?.docs?.length ?? 0;
-if (commons.error) throw new Error("Wikimedia Commons API error: " + JSON.stringify(commons.error));
-if (commonsCount === 0) throw new Error("Wikimedia Commons: no test results returned for broad query Paris");
+const commonsBusy = commons.error?.code === "cirrussearch-too-busy-error";
+if (commons.error && !commonsBusy) throw new Error("Wikimedia Commons API error: " + JSON.stringify(commons.error));
+if (!commonsBusy && commonsCount === 0) throw new Error("Wikimedia Commons: no test results returned for broad query Paris");
 if (archiveCount === 0) throw new Error("Internet Archive: no test results returned for broad query Paris");
 
 console.log(JSON.stringify({
-  status: "ok",
+  status: commonsBusy ? "degraded_upstream_search_busy" : "ok",
   checks: [
-    { source: "Wikimedia Commons", results: commonsCount },
-    { source: "Internet Archive", results: archiveCount }
+    { source: "Wikimedia Commons", status: commonsBusy ? "temporarily_busy" : "ok", results: commonsCount },
+    { source: "Internet Archive", status: "ok", results: archiveCount }
   ]
 }, null, 2));
