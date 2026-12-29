@@ -42,7 +42,7 @@ try {
 
   const called = await client.callTool({
     name: "search_news_media",
-    arguments: { query: "Paris", media_type: "all", source: "both" }
+    arguments: { query: "Paris", media_type: "image", source: "commons" }
   });
   if (called.isError) throw new Error("search_news_media returned an MCP tool error");
   const textBlock = (called.content ?? []).find((item) => item.type === "text");
