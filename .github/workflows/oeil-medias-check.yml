@@ -29,3 +29,5 @@ jobs:
         run: npm audit --omit=dev
       - name: Smoke-test media source APIs
         run: node scripts/smoke-test.mjs
+      - name: Test MCP protocol end-to-end
+        run: node scripts/protocol-smoke-test.mjs
