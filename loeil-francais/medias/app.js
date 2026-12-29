@@ -30,11 +30,29 @@ async function commonsSearch(q,kind){
 }
 async function archiveSearch(q,kind){
  const media=kind==="video"?' AND mediatype:movies':kind==="image"?' AND mediatype:image':' AND (mediatype:movies OR mediatype:image)';
- const params=new URLSearchParams({q:"("+q+")"+media,"fl[]":"identifier,title,description,date,mediatype",rows:"18",output:"json"});
+ const params=new URLSearchParams({q:"("+q+")"+media,"fl[]":"identifier,title,description,date,mediatype",rows:"12",output:"json"});
  const res=await fetch("https://archive.org/advancedsearch.php?"+params);
  if(!res.ok)throw new Error("Internet Archive indisponible");
  const data=await res.json();
- return (data.response?.docs||[]).map(d=>({title:d.title||d.identifier,description:plain(Array.isArray(d.description)?d.description[0]:(d.description||"")),thumb:"https://archive.org/services/img/"+encodeURIComponent(d.identifier),source:"Internet Archive",sourceUrl:"https://archive.org/details/"+encodeURIComponent(d.identifier),downloadUrl:"",license:"Droits à vérifier sur la fiche de l'élément",kind:d.mediatype==="movies"?"Vidéo":"Image",date:d.date||""}));
+ const docs=data.response?.docs||[];
+ return Promise.all(docs.map(async d=>{
+  let downloadUrl="",license="Droits à vérifier sur la fiche de l'élément",description=plain(Array.isArray(d.description)?d.description[0]:(d.description||""));
+  try{
+   const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(d.identifier));
+   if(mr.ok){
+    const md=await mr.json(),m=md.metadata||{};
+    const lic=String(m.licenseurl||m.license||m.rights||"");
+    const allowed=/creativecommons\\.org\\/(licenses\\/(by|by-sa)\\/|publicdomain\\/zero\\/)|creativecommons\\.org\\/publicdomain\\/zero|public.?domain/i.test(lic);
+    const files=md.files||[];
+    const ext=d.mediatype==="movies"?/\\.(mp4|webm|mov|m4v)$/i:/\\.(jpg|jpeg|png|webp)$/i;
+    const candidate=files.find(x=>ext.test(x.name||"")&&!x.name.endsWith("_thumb.jpg")&&Number(x.size||0)>0);
+    if(candidate&&allowed)downloadUrl="https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+candidate.name.split("/").map(encodeURIComponent).join("/");
+    if(lic)license=lic;
+    if(!description)description=plain(m.description||"");
+   }
+  }catch(err){console.warn("Métadonnées Internet Archive indisponibles",d.identifier,err);}
+  return {title:d.title||d.identifier,description,thumb:"https://archive.org/services/img/"+encodeURIComponent(d.identifier),source:"Internet Archive",sourceUrl:"https://archive.org/details/"+encodeURIComponent(d.identifier),downloadUrl,license,kind:d.mediatype==="movies"?"Vidéo":"Image",date:d.date||""};
+ }));
 }
 form.addEventListener("submit",async e=>{
  e.preventDefault();const q=queryInput.value.trim();if(!q)return;
