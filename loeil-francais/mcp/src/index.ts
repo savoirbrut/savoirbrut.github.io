@@ -12,7 +12,7 @@ type Media = {
 const clean = (value: unknown) => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
 const externalFetch = (url: string) => fetch(url, {
-  headers: { "User-Agent": "OeilMedias/0.1" },
+  headers: { "User-Agent": "OeilMedias/0.1 (https://github.com/savoirbrut/savoirbrut.github.io)" },
   signal: AbortSignal.timeout(15000)
 });
 
@@ -47,7 +47,7 @@ async function searchCommons(query: string, mediaType: string): Promise<Media[]>
       source: "Wikimedia Commons",
       source_url: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(raw.title.replace(/ /g, "_")),
       file_url: rightsOk ? info.url : undefined,
-      thumbnail_url: info.thumburl || info.url,
+      thumbnail_url: info.thumburl || (rightsOk ? info.url : undefined),
       license, rights_ok: rightsOk,
       date: clean(meta.DateTimeOriginal?.value || meta.DateTime?.value || ""),
       attribution: clean(meta.Artist?.value || "")
@@ -93,7 +93,7 @@ async function searchArchive(query: string, mediaType: string): Promise<Media[]>
 }
 
 function createServer() {
-  const server = new McpServer({ name: "oeil-medias", version: "0.1.0" });
+  const server = new McpServer({ name: "oeil-medias", version: "0.1.1" });
   server.registerTool(
     "search_news_media",
     {
@@ -129,8 +129,8 @@ function createServer() {
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-Id",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization, *",
   "Access-Control-Expose-Headers": "Mcp-Session-Id, Mcp-Protocol-Version"
 };
 
@@ -151,14 +151,22 @@ export default {
       return withCors(new Response(null, { status: 204 }));
     }
     if (url.pathname === "/health") {
-      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.1.0" }));
+      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.1.1" }));
     }
     if (url.pathname !== "/mcp") return withCors(new Response("Not found", { status: 404 }));
-    if (request.method !== "POST" && request.method !== "GET" && request.method !== "DELETE") {
-      return withCors(new Response("Method not allowed", { status: 405 }));
+    // Sans état : ni flux SSE (GET) ni session à fermer (DELETE), le protocole autorise 405.
+    if (request.method !== "POST") {
+      return withCors(new Response("Method not allowed", { status: 405, headers: { Allow: "POST, OPTIONS" } }));
+    }
+    // Certains relais envoient "*/*" ou rien ; le SDK exige les deux types et répondrait 406.
+    const accept = request.headers.get("Accept") ?? "*/*";
+    if (accept.includes("*/*")) {
+      const headers = new Headers(request.headers);
+      headers.set("Accept", "application/json, text/event-stream");
+      request = new Request(request, { headers });
     }
     const server = createServer();
-    const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
     return withCors(await transport.handleRequest(request));
   }

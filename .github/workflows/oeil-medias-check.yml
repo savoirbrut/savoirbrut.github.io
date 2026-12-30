@@ -31,3 +31,29 @@ jobs:
         run: node scripts/smoke-test.mjs
       - name: Test MCP protocol end-to-end
         run: node scripts/protocol-smoke-test.mjs
+
+  live:
+    needs: typecheck
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: loeil-francais/mcp
+    env:
+      MCP_URL: https://oeilmediasmcp.dreamleader483.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Wait for Cloudflare to deploy this version
+        run: |
+          v=$(node -p "require('./package.json').version")
+          for i in $(seq 40); do
+            curl -fsS "$MCP_URL/health" | grep -q "\"version\":\"$v\"" && exit 0
+            sleep 10
+          done
+          echo "version $v never appeared online"; exit 1
+      - name: Test the deployed MCP server
+        run: node scripts/protocol-smoke-test.mjs
