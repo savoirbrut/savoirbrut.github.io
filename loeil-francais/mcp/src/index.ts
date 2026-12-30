@@ -25,13 +25,18 @@ const isCompatibleLicense = (value: string) => {
 
 async function searchCommons(query: string, mediaType: string): Promise<Media[]> {
   const params = new URLSearchParams({
-    action: "query", format: "json", origin: "*", generator: "search",
+    action: "query", format: "json", generator: "search",
     gsrsearch: query, gsrnamespace: "6", gsrlimit: "12",
     prop: "imageinfo", iiprop: "url|extmetadata|mime", iiurlwidth: "480"
   });
-  const response = await externalFetch("https://commons.wikimedia.org/w/api.php?" + params);
-  if (!response.ok) throw new Error("Wikimedia Commons: HTTP " + response.status);
-  const json: any = await response.json();
+  let json: any;
+  for (let attempt = 0; ; attempt++) {
+    const response = await externalFetch("https://commons.wikimedia.org/w/api.php?" + params);
+    if (!response.ok) throw new Error("Wikimedia Commons: HTTP " + response.status);
+    json = await response.json();
+    if (json.error?.code !== "cirrussearch-too-busy-error" || attempt === 3) break;
+    await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** attempt));
+  }
   // L'API répond 200 même en erreur : ne pas la confondre avec "aucun résultat".
   if (json.error) throw new Error("Wikimedia Commons: " + json.error.code + " " + json.error.info);
   return Object.values(json.query?.pages ?? {}).map((raw: any) => {
@@ -95,7 +100,7 @@ async function searchArchive(query: string, mediaType: string): Promise<Media[]>
 }
 
 function createServer() {
-  const server = new McpServer({ name: "oeil-medias", version: "0.1.2" });
+  const server = new McpServer({ name: "oeil-medias", version: "0.1.3" });
   server.registerTool(
     "search_news_media",
     {
@@ -153,7 +158,7 @@ export default {
       return withCors(new Response(null, { status: 204 }));
     }
     if (url.pathname === "/health") {
-      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.1.2" }));
+      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.1.3" }));
     }
     if (url.pathname !== "/mcp") return withCors(new Response("Not found", { status: 404 }));
     // Sans état : ni flux SSE (GET) ni session à fermer (DELETE), le protocole autorise 405.
