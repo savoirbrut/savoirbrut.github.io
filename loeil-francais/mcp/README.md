@@ -55,6 +55,9 @@ Le serveur ne copie pas encore les fichiers dans un stockage privé. Il renvoie 
 
 ## Statut
 
-Serveur déployé et testé en ligne le 30 décembre 2026 (version 0.1.3) : https://oeilmediasmcp.dreamleader483.workers.dev/mcp
+Serveur déployé et testé en ligne le 30 décembre 2026 (version 0.3.0) : https://oeilmediasmcp.dreamleader483.workers.dev/mcp
 Déploiement automatique par Cloudflare Workers Builds à chaque push sur `main`. Le job `live` du workflow teste ensuite le serveur en ligne (initialize, notifications/initialized, tools/list, tools/call, CORS).
 Aucune authentification ni limitation de débit ; lecture seule. Connecteur Claude : à ajouter par le propriétaire du compte.
+
+## Secrets (tableau de bord Cloudflare, jamais dans Git)
+`DVIDS_API_KEY`, `YOUTUBE_API_KEY`. Sans eux, l'outil concerné répond qu'il n'est pas activé.

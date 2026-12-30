@@ -1,7 +1,7 @@
 // Fiche commune à toutes les sources (noms de champs de ../catalogue/media.schema.json).
 export type Resource = {
   id: string; title: string; description: string; media_type: "image" | "video";
-  category: "archive" | "institution";
+  category: "archive" | "institution" | "witness";
   published_at?: string; captured_at?: string; location?: string; subjects?: string[];
   source_name: string; source_url: string; direct_media_url?: string; thumbnail_url?: string;
   rights_status: "public_domain" | "cc0" | "cc_by" | "cc_by_sa" | "unknown";

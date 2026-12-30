@@ -1,13 +1,13 @@
 {
   "name": "oeil-medias-mcp",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "test:dvids": "node --experimental-strip-types scripts/dvids-test.mjs"
+    "test:sources": "node --experimental-strip-types scripts/dvids-test.mjs && node --experimental-strip-types scripts/youtube-test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

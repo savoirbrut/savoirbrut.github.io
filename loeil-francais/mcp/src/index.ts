@@ -3,9 +3,10 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { z } from "zod";
 import { rightsStatus, type Resource } from "./catalogue.ts";
 import { searchDvids } from "./dvids.ts";
+import { searchWitness } from "./youtube.ts";
 
 type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
-type Env = { DVIDS_API_KEY?: string; IP_LIMIT?: RateLimiter; GLOBAL_LIMIT?: RateLimiter };
+type Env = { DVIDS_API_KEY?: string; YOUTUBE_API_KEY?: string; IP_LIMIT?: RateLimiter; GLOBAL_LIMIT?: RateLimiter };
 
 const toResource = (m: Media): Resource => ({
   id: (m.source === "Wikimedia Commons" ? "commons:" : "archive:") + decodeURIComponent(m.source_url.split("/").pop() ?? ""),
@@ -41,7 +42,7 @@ const isCompatibleLicense = (value: string) => {
 async function searchCommons(query: string, mediaType: string): Promise<Media[]> {
   const params = new URLSearchParams({
     action: "query", format: "json", generator: "search",
-    gsrsearch: query, gsrnamespace: "6", gsrlimit: "12",
+    gsrsearch: query + (mediaType === "video" ? " filetype:video" : mediaType === "image" ? " filetype:bitmap|drawing" : ""), gsrnamespace: "6", gsrlimit: "12",
     prop: "imageinfo", iiprop: "url|extmetadata|mime", iiurlwidth: "480"
   });
   let json: any;
@@ -115,7 +116,7 @@ async function searchArchive(query: string, mediaType: string): Promise<Media[]>
 }
 
 function createServer(env: Env) {
-  const server = new McpServer({ name: "oeil-medias", version: "0.2.0" });
+  const server = new McpServer({ name: "oeil-medias", version: "0.3.0" });
   server.registerTool(
     "search_news_media",
     {
@@ -175,6 +176,31 @@ function createServer(env: Env) {
       }
     }
   );
+  server.registerTool(
+    "search_witness_videos",
+    {
+      title: "Rechercher des vidéos publiques de témoins (YouTube)",
+      description: "Vidéos YouTube récentes (48 h par défaut) liées à une actualité, avec auteur, date, lien original et message de demande d'autorisation. Toutes sont NON VÉRIFIÉES et aucune n'est téléchargée. Chercher aussi avec des mots de la langue du pays.",
+      inputSchema: {
+        query: z.string().min(2).max(180),
+        published_after: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$/).optional().describe("AAAA-MM-JJ"),
+        published_before: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$/).optional().describe("AAAA-MM-JJ"),
+        max_results: z.number().int().min(1).max(15).default(8)
+      }
+    },
+    async (args) => {
+      const key = env.YOUTUBE_API_KEY;
+      if (!key) return { isError: true, content: [{ type: "text", text: "La recherche YouTube n'est pas activée : la clé YOUTUBE_API_KEY manque dans les secrets du Worker." }] };
+      try {
+        const results = await searchWitness(args, key, externalFetch);
+        return { content: [{ type: "text", text: JSON.stringify({ results, warning: "Vidéos non vérifiées : contrôler l'auteur, la date de tournage et le lieu, et obtenir une autorisation écrite avant diffusion." }, null, 2).replaceAll(key, "***") }] };
+      } catch (error) {
+        const message = error instanceof Error && error.message.startsWith("YouTube:") ? error.message : "YouTube: source injoignable";
+        console.error(message);
+        return { isError: true, content: [{ type: "text", text: message }] };
+      }
+    }
+  );
   return server;
 }
 
@@ -202,7 +228,7 @@ export default {
       return withCors(new Response(null, { status: 204 }));
     }
     if (url.pathname === "/health") {
-      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.2.0" }));
+      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.3.0" }));
     }
     if (url.pathname !== "/mcp") return withCors(new Response("Not found", { status: 404 }));
     // Sans état : ni flux SSE (GET) ni session à fermer (DELETE), le protocole autorise 405.

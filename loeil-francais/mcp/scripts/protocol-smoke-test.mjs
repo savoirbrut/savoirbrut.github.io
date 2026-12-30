@@ -69,7 +69,11 @@ try {
     throw new Error("search_news_media missing from tools/list: " + JSON.stringify(toolNames));
   }
   if (!toolNames.includes("search_dvids_media")) throw new Error("search_dvids_media missing");
+  if (!toolNames.includes("search_witness_videos")) throw new Error("search_witness_videos missing");
   console.log("MCP tools/list: " + toolNames.join(", "));
+  const videos = await withTimeout(client.callTool({ name: "search_news_media", arguments: { query: "Kyiv", media_type: "video", source: "commons" } }), 35000, "video search");
+  const found = JSON.parse(videos.content[0].text);
+  console.log("Commons videos: " + found.results.length + " " + JSON.stringify(found.source_errors));
   const dvids = await withTimeout(client.callTool({ name: "search_dvids_media", arguments: { query: "flood", max_results: 3 } }), 35000, "DVIDS call");
   console.log("DVIDS: " + (dvids.isError ? "" : "ok ") + dvids.content[0].text.slice(0, 300));
 
