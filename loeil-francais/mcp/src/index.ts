@@ -1,6 +1,21 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
+import { rightsStatus, type Resource } from "./catalogue.ts";
+import { searchDvids } from "./dvids.ts";
+
+type RateLimiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
+type Env = { DVIDS_API_KEY?: string; IP_LIMIT?: RateLimiter; GLOBAL_LIMIT?: RateLimiter };
+
+const toResource = (m: Media): Resource => ({
+  id: (m.source === "Wikimedia Commons" ? "commons:" : "archive:") + decodeURIComponent(m.source_url.split("/").pop() ?? ""),
+  title: m.title, description: m.description, media_type: m.media_type, category: "archive",
+  captured_at: m.date || undefined,
+  source_name: m.source, source_url: m.source_url, direct_media_url: m.file_url, thumbnail_url: m.thumbnail_url,
+  rights_status: rightsStatus(m.license, m.rights_ok), license_details: m.license,
+  attribution_required: !/public domain|cc0/i.test(m.license), attribution_text: m.attribution || m.source,
+  verification_status: "unverified"
+});
 
 type Media = {
   title: string; description: string; media_type: "image" | "video";
@@ -99,8 +114,8 @@ async function searchArchive(query: string, mediaType: string): Promise<Media[]>
   }));
 }
 
-function createServer() {
-  const server = new McpServer({ name: "oeil-medias", version: "0.1.3" });
+function createServer(env: Env) {
+  const server = new McpServer({ name: "oeil-medias", version: "0.2.0" });
   server.registerTool(
     "search_news_media",
     {
@@ -117,8 +132,9 @@ function createServer() {
       if (source !== "archive") tasks.push(searchCommons(query, media_type));
       if (source !== "commons") tasks.push(searchArchive(query, media_type));
       const settled = await Promise.allSettled(tasks);
-      const results = settled.flatMap(result => result.status === "fulfilled" ? result.value : []);
+      const results = settled.flatMap(result => result.status === "fulfilled" ? result.value.map(toResource) : []);
       const failures = settled.flatMap(result => result.status === "rejected" ? [String(result.reason?.message ?? result.reason)] : []);
+      if (failures.length) console.error(failures.join("; "));
       return {
         content: [{
           type: "text",
@@ -129,6 +145,34 @@ function createServer() {
           }, null, 2)
         }]
       };
+    }
+  );
+  server.registerTool(
+    "search_dvids_media",
+    {
+      title: "Rechercher des médias militaires et institutionnels américains (DVIDS)",
+      description: "Photos et vidéos récentes de DVIDS (département de la Défense des États-Unis), triées de la plus récente à la plus ancienne. query accepte une personne, un événement ou un lieu (en anglais). Le lien de fichier n'est fourni que si l'auteur est identifié. Une image ne prouve pas à elle seule l'événement décrit.",
+      inputSchema: {
+        query: z.string().min(2).max(180).optional(),
+        media_type: z.enum(["all", "image", "video"]).default("all"),
+        country: z.string().max(60).optional().describe("Pays de prise de vue"),
+        city: z.string().max(60).optional().describe("Ville de prise de vue"),
+        published_from: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$/).optional().describe("AAAA-MM-JJ"),
+        published_to: z.string().regex(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}Z)?$/).optional().describe("AAAA-MM-JJ"),
+        max_results: z.number().int().min(1).max(10).default(6)
+      }
+    },
+    async (args) => {
+      const key = env.DVIDS_API_KEY;
+      if (!key) return { isError: true, content: [{ type: "text", text: "DVIDS n'est pas encore activé : la clé DVIDS_API_KEY manque dans les secrets du Worker." }] };
+      try {
+        const results = await searchDvids(args, key, externalFetch);
+        return { content: [{ type: "text", text: JSON.stringify({ results, warning: "Vérifier la date, le lieu et les droits avant publication." }, null, 2).replaceAll(key, "***") }] };
+      } catch (error) {
+        const message = error instanceof Error && error.message.startsWith("DVIDS:") ? error.message : "DVIDS: source injoignable";
+        console.error(message);
+        return { isError: true, content: [{ type: "text", text: message }] };
+      }
     }
   );
   return server;
@@ -152,18 +196,28 @@ function withCors(response: Response): Response {
 }
 
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") {
       return withCors(new Response(null, { status: 204 }));
     }
     if (url.pathname === "/health") {
-      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.1.3" }));
+      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.2.0" }));
     }
     if (url.pathname !== "/mcp") return withCors(new Response("Not found", { status: 404 }));
     // Sans état : ni flux SSE (GET) ni session à fermer (DELETE), le protocole autorise 405.
     if (request.method !== "POST") {
       return withCors(new Response("Method not allowed", { status: 405, headers: { Allow: "POST, OPTIONS" } }));
+    }
+    if (Number(request.headers.get("Content-Length") ?? 0) > 16384) {
+      return withCors(new Response("Payload too large", { status: 413 }));
+    }
+    const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    const allowed = (await env.IP_LIMIT?.limit({ key: ip }))?.success !== false
+      && (await env.GLOBAL_LIMIT?.limit({ key: "all" }))?.success !== false;
+    if (!allowed) {
+      console.warn("rate limit reached");
+      return withCors(new Response("Too many requests", { status: 429, headers: { "Retry-After": "60" } }));
     }
     // Certains relais envoient "*/*" ou rien ; le SDK exige les deux types et répondrait 406.
     const accept = request.headers.get("Accept") ?? "*/*";
@@ -172,7 +226,7 @@ export default {
       headers.set("Accept", "application/json, text/event-stream");
       request = new Request(request, { headers });
     }
-    const server = createServer();
+    const server = createServer(env);
     const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     await server.connect(transport);
     return withCors(await transport.handleRequest(request));

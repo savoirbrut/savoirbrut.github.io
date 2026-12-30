@@ -5,3 +5,14 @@ workers_dev = true
 
 [observability]
 enabled = true
+
+# Limites anti-abus (par emplacement Cloudflare, approximatives).
+[[ratelimits]]
+name = "IP_LIMIT"
+namespace_id = "2601"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "GLOBAL_LIMIT"
+namespace_id = "2602"
+simple = { limit = 120, period = 60 }
