@@ -31,13 +31,7 @@ npm run dev
 
 ## Hébergement dynamique
 
-Le projet est préparé pour Cloudflare Workers, mais le déploiement n'a pas encore été effectué. Il faut un compte Cloudflare et une autorisation du propriétaire du compte. GitHub Pages ne remplace pas cet hébergement dynamique.
-
-Le plan Workers Free documenté comprend actuellement des quotas de requêtes et de CPU ; R2 propose un quota de stockage et d'opérations inclus. Ces quotas peuvent suffire au prototype, mais ne garantissent pas un stockage vidéo illimité. Les limites et tarifs doivent être vérifiés dans le compte avant activation. Tout dépassement éventuel doit être évité ou validé avant engagement.
-
-Après déploiement, vérifier :
-- `https://<worker>.workers.dev/health`
-- `https://<worker>.workers.dev/mcp` avec un client MCP compatible Streamable HTTP.
+Cloudflare Workers, Worker `oeilmediasmcp`. Endpoints : `/health` et `/mcp` (POST uniquement, réponses JSON).
 
 ## Connexion multi-clients
 
@@ -61,4 +55,6 @@ Le serveur ne copie pas encore les fichiers dans un stockage privé. Il renvoie 
 
 ## Statut
 
-Code et test de protocole validés en CI. Serveur non déployé ; aucun endpoint distant réel n'est disponible pour Claude ou ChatGPT à ce stade.
+Serveur déployé et testé en ligne le 30 décembre 2026 (version 0.1.3) : https://oeilmediasmcp.dreamleader483.workers.dev/mcp
+Déploiement automatique par Cloudflare Workers Builds à chaque push sur `main`. Le job `live` du workflow teste ensuite le serveur en ligne (initialize, notifications/initialized, tools/list, tools/call, CORS).
+Aucune authentification ni limitation de débit ; lecture seule. Connecteur Claude : à ajouter par le propriétaire du compte.

@@ -8,19 +8,9 @@ Le serveur MCP TypeScript est préparé dans `mcp/`. Il expose `search_news_medi
 
 ## Tests automatisés — dernière exécution confirmée
 
-Workflow : `.github/workflows/oeil-medias-check.yml`.
-
-Run GitHub Actions : https://github.com/savoirbrut/savoirbrut.github.io/actions/runs/52551073685
-
-Résultat : succès complet.
-- Installation des dépendances : réussie.
-- Vérification TypeScript : réussie.
-- Audit des dépendances de production : réussi.
-- Smoke test des API Wikimedia Commons et Internet Archive : réussi.
-- Test du protocole MCP avec le SDK client officiel : réussi.
-- Le test MCP confirme l'initialisation, la découverte de `search_news_media` par `tools/list` et l'appel `tools/call` avec réception d'une réponse texte.
-
-Ce test s'exécute en local dans GitHub Actions avec Wrangler. Il valide le protocole et le code, pas un endpoint public déployé.
+Serveur déployé et testé en ligne le 30 décembre 2026 (version 0.1.3) : https://oeilmediasmcp.dreamleader483.workers.dev/mcp
+Déploiement automatique par Cloudflare Workers Builds à chaque push sur `main`. Le job `live` du workflow teste ensuite le serveur en ligne (initialize, notifications/initialized, tools/list, tools/call, CORS).
+Aucune authentification ni limitation de débit ; lecture seule. Connecteur Claude : à ajouter par le propriétaire du compte.
 
 ## Ce qui fonctionne dans le prototype
 
@@ -32,11 +22,10 @@ Ce test s'exécute en local dans GitHub Actions avec Wrangler. Il valide le prot
 
 ## Limites et sécurité
 
-- Le serveur MCP n'est pas encore déployé sur un hébergeur dynamique.
-- GitHub Pages ne fait tourner que l'interface statique ; il n'héberge pas le serveur MCP.
-- Aucune authentification ni limitation de débit n'est encore activée. Ne pas exposer le prototype publiquement avant d'avoir choisi et configuré une protection adaptée.
+- Aucune authentification ni limitation de débit : le serveur est public, en lecture seule.
 - Aucun bucket R2, binding, téléchargement centralisé ou transfert vers un moteur de montage n'est encore activé.
 - Les réseaux sociaux et les vidéos de témoins ne sont pas encore connectés.
+- Wikimedia peut répondre « trop occupé » : le serveur réessaie puis le signale dans `source_errors`.
 - Les licences détectées doivent être vérifiées humainement ; une image trouvée n'est pas une preuve qu'elle représente l'événement décrit.
 
 ## Architecture cible
@@ -53,9 +42,6 @@ Cette conception n'est pas encore implémentée : aucun bucket, binding, importa
 
 ## Prochaines étapes
 
-1. Créer un bucket R2 privé dans le compte Cloudflare du propriétaire et vérifier les limites et tarifs.
-2. Ajouter le binding R2 au Worker et implémenter l'importation depuis les identifiants Commons/Internet Archive uniquement.
-3. Ajouter le manifeste de provenance, les contrôles SSRF, MIME, taille, hash et licence avec tests dédiés.
-4. Configurer l'authentification MCP et la limitation de débit avant toute exposition publique.
-5. Déployer le Worker après autorisation du propriétaire du compte.
-6. Tester l'endpoint réel dans chaque client séparément.
+1. Ajouter le connecteur dans Claude et tester une recherche réelle (dont Internet Archive et la vidéo).
+2. Ajouter une limitation de débit.
+3. Bucket R2 privé, importation par identifiants Commons/Internet Archive, manifeste de provenance (voir `STOCKAGE_R2.md`).

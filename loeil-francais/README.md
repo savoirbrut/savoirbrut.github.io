@@ -39,4 +39,8 @@ Résultat : https://github.com/savoirbrut/savoirbrut.github.io/actions/runs/5255
 Cette validation ne signifie pas que le serveur est déployé publiquement.
 
 ## Statut
-Phase 2 validée côté code et protocole MCP. L'interface statique est publiée. Le serveur MCP n'est pas encore déployé ; aucun bucket R2, authentification de production ou connecteur Claude n'est opérationnel. La recherche de vidéos de témoins sur les réseaux sociaux, le stockage centralisé et le transfert de fichiers vers le montage restent à construire.
+
+Serveur déployé et testé en ligne le 30 décembre 2026 (version 0.1.3) : https://oeilmediasmcp.dreamleader483.workers.dev/mcp
+Déploiement automatique par Cloudflare Workers Builds à chaque push sur `main`. Le job `live` du workflow teste ensuite le serveur en ligne (initialize, notifications/initialized, tools/list, tools/call, CORS).
+Aucune authentification ni limitation de débit ; lecture seule. Connecteur Claude : à ajouter par le propriétaire du compte.
+Stockage R2, réseaux sociaux et vidéos de témoins : pas encore construits.
