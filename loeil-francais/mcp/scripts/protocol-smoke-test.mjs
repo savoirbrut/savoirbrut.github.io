@@ -79,6 +79,7 @@ try {
   if (!textBlock?.text) throw new Error("search_news_media returned no text content");
   const payload = JSON.parse(textBlock.text);
   console.log("MCP tools/call: " + payload.results.length + " results, source errors: " + JSON.stringify(payload.source_errors));
+  if (!payload.results.length && !payload.source_errors.length) throw new Error("Empty result for a broad query, with no error reported");
 
   console.log(JSON.stringify({
     status: "ok",

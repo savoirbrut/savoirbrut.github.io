@@ -30,8 +30,10 @@ async function searchCommons(query: string, mediaType: string): Promise<Media[]>
     prop: "imageinfo", iiprop: "url|extmetadata|mime", iiurlwidth: "480"
   });
   const response = await externalFetch("https://commons.wikimedia.org/w/api.php?" + params);
-  if (!response.ok) throw new Error("Wikimedia Commons search failed");
+  if (!response.ok) throw new Error("Wikimedia Commons: HTTP " + response.status);
   const json: any = await response.json();
+  // L'API répond 200 même en erreur : ne pas la confondre avec "aucun résultat".
+  if (json.error) throw new Error("Wikimedia Commons: " + json.error.code + " " + json.error.info);
   return Object.values(json.query?.pages ?? {}).map((raw: any) => {
     const info = raw.imageinfo?.[0] ?? {};
     const meta = info.extmetadata ?? {};
@@ -93,7 +95,7 @@ async function searchArchive(query: string, mediaType: string): Promise<Media[]>
 }
 
 function createServer() {
-  const server = new McpServer({ name: "oeil-medias", version: "0.1.1" });
+  const server = new McpServer({ name: "oeil-medias", version: "0.1.2" });
   server.registerTool(
     "search_news_media",
     {
@@ -111,7 +113,7 @@ function createServer() {
       if (source !== "commons") tasks.push(searchArchive(query, media_type));
       const settled = await Promise.allSettled(tasks);
       const results = settled.flatMap(result => result.status === "fulfilled" ? result.value : []);
-      const failures = settled.flatMap((result, index) => result.status === "rejected" ? [source === "both" ? (index === 0 ? "Wikimedia Commons" : "Internet Archive") : source === "commons" ? "Wikimedia Commons" : "Internet Archive"] : []);
+      const failures = settled.flatMap(result => result.status === "rejected" ? [String(result.reason?.message ?? result.reason)] : []);
       return {
         content: [{
           type: "text",
@@ -151,7 +153,7 @@ export default {
       return withCors(new Response(null, { status: 204 }));
     }
     if (url.pathname === "/health") {
-      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.1.1" }));
+      return withCors(Response.json({ service: "oeil-medias-mcp", status: "ok", version: "0.1.2" }));
     }
     if (url.pathname !== "/mcp") return withCors(new Response("Not found", { status: 404 }));
     // Sans état : ni flux SSE (GET) ni session à fermer (DELETE), le protocole autorise 405.
