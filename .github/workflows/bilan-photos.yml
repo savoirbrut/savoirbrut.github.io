@@ -1,0 +1,16 @@
+name: Bilan 2026 photos
+on:
+  push:
+    branches: [bilan-2026]
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fetch.py
+        working-directory: bilan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bilan-photos
+          path: bilan
