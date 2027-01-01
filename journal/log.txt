@@ -1,60 +1,10 @@
-Gurez résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-cachemire Gurez 0
-Dawar Gurez résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-cachemire Dawar Gurez 0
-Kashmir snow village résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-cachemire Kashmir snow village 0
-Srinagar snow résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-cachemire Srinagar snow 0
-Montataire résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-montataire Montataire 0
-Sapeurs-pompiers Oise résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-montataire Sapeurs-pompiers Oise 0
-Sapeurs-pompiers intervention nuit résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-montataire Sapeurs-pompiers intervention nuit 0
-Tortum résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-turquie Tortum 0
-Erzurum snow résultats: 16 ['batchcomplete'] 
-turquie Erzurum snow 4
-Erzurum road résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-turquie Erzurum road 0
-prisoner exchange Ukraine résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-ukraine prisoner exchange Ukraine 0
-Ukrainian prisoners of war returned résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-ukraine Ukrainian prisoners of war returned 0
-Kyiv 2026 damage résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-ukraine Kyiv 2026 damage 0
-Havana harbour Casablanca résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-cuba Havana harbour Casablanca 0
-Havana Malecon résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-cuba Havana Malecon 0
-Capitolio Havana résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-cuba Capitolio Havana 0
-Cuban soldiers résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-cuba Cuban soldiers 0
-flood California street résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-californie flood California street 0
-Rose Parade float résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-californie Rose Parade float 0
-Pasadena Colorado Boulevard résultats: 20 ['batchcomplete', 'continue'] 
-californie Pasadena Colorado Boulevard 4
-Avila Beach pier résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-californie Avila Beach pier 0
-Sydney New Year fireworks résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-nouvelan Sydney New Year fireworks 0
-Auckland fireworks Sky Tower résultats: 3 ['batchcomplete'] 
-nouvelan Auckland fireworks Sky Tower 3
-Emmanuel Macron 2026 résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-macron Emmanuel Macron 2026 0
-Emmanuel Macron 2025 résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-macron Emmanuel Macron 2025 0
-Elysee Palace Paris résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-macron Elysee Palace Paris 0
-boite aux lettres La Poste résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-changements boite aux lettres La Poste 0
-La Poste facteur résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-changements La Poste facteur 0
-Crans-Montana résultats: 20 ['batchcomplete', 'continue'] 
-crans Crans-Montana 3
-Grone Valais résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
-crans Grone Valais 0
+cachemire Gurez 1
+cachemire Srinagar 3
+ukraine Kyiv 3
+cuba Havana 3
+somalie Mogadishu 3
+kenya Supreme Court of Kenya 1
+kenya Nairobi 3
+montataire Montataire 1
+macron Élysée Palace 3
+changements La Poste (France) 3
