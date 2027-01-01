@@ -3,17 +3,15 @@ import json, os, re, time, urllib.parse, urllib.request
 
 UA = {"User-Agent": "OeilMedias/0.3 (https://github.com/savoirbrut/savoirbrut.github.io)"}
 LIBRE = re.compile(r"^(cc0|public domain|cc by(-sa)? [\d.]+)", re.I)
-SUJETS = {
-    "cachemire": ["Gurez", "Dawar Gurez", "Kashmir snow village", "Srinagar snow"],
-    "montataire": ["Montataire", "Sapeurs-pompiers Oise", "Sapeurs-pompiers intervention nuit"],
-    "turquie": ["Tortum", "Erzurum snow", "Erzurum road"],
-    "ukraine": ["prisoner exchange Ukraine", "Ukrainian prisoners of war returned", "Kyiv 2026 damage"],
-    "cuba": ["Havana harbour Casablanca", "Havana Malecon", "Capitolio Havana", "Cuban soldiers"],
-    "californie": ["flood California street", "Rose Parade float", "Pasadena Colorado Boulevard", "Avila Beach pier"],
-    "nouvelan": ["Sydney New Year fireworks", "Auckland fireworks Sky Tower"],
-    "macron": ["Emmanuel Macron 2026", "Emmanuel Macron 2025", "Elysee Palace Paris"],
-    "changements": ["boite aux lettres La Poste", "La Poste facteur"],
-    "crans": ["Crans-Montana", "Grone Valais"],
+SUJETS = {  # seulement les sujets encore sans photo
+    "cachemire": ["Gurez valley", "Srinagar winter snow"],
+    "ukraine": ["Maidan Nezalezhnosti Kyiv", "Kyiv Saint Sophia"],
+    "cuba": ["Malecon Havana", "El Capitolio Havana"],
+    "somalie": ["Mogadishu city", "Mogadishu market"],
+    "kenya": ["Supreme Court Kenya building", "Nairobi skyline"],
+    "montataire": ["Montataire", "sapeurs-pompiers camion Oise"],
+    "macron": ["Emmanuel Macron portrait", "Palais de l'Elysee"],
+    "changements": ["boite aux lettres jaune La Poste"],
 }
 
 def get(url):
@@ -32,7 +30,7 @@ def texte(m, k):
 
 credits, vus = [], set()
 for sujet, requetes in SUJETS.items():
-    os.makedirs(f"photos/{sujet}", exist_ok=True)
+    os.makedirs(f"photos2/{sujet}", exist_ok=True)
     n = 0
     for q in requetes:
         if n >= 4:
@@ -41,11 +39,11 @@ for sujet, requetes in SUJETS.items():
         try:
             p = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=20,
                      gsrsearch=q + " filetype:bitmap", prop="imageinfo", iiprop="url|size|extmetadata", iiurlwidth=1920)
-            for essai in range(6):  # la recherche Commons répond souvent "too busy"
+            for essai in range(10):  # la recherche Commons répond souvent "too busy"
                 r = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
                 if "error" not in r:
                     break
-                time.sleep(15)
+                time.sleep(20)
             pages = r.get("query", {}).get("pages", {})
             print(q, "résultats:", len(pages), [k for k in r if k != "query"], str(r.get("error") or r.get("warnings", ""))[:200], flush=True)
             pris = 0
@@ -58,7 +56,7 @@ for sujet, requetes in SUJETS.items():
                     continue
                 vus.add(page["title"])
                 nom = f"{sujet}/{len(vus):03}.jpg"
-                open("photos/" + nom, "wb").write(get(i.get("thumburl") or i["url"]))
+                open("photos2/" + nom, "wb").write(get(i.get("thumburl") or i["url"]))
                 credits.append(" | ".join([nom, page["title"], texte(m, "DateTimeOriginal")[:20],
                                texte(m, "Artist")[:80] or "auteur non précisé", licence, i["descriptionurl"]]))
                 pris += 1
@@ -69,4 +67,4 @@ for sujet, requetes in SUJETS.items():
             print(sujet, q, pris, flush=True)
         except Exception as x:
             print(sujet, q, "erreur", x, flush=True)
-        open("credits.txt", "w", encoding="utf-8").write("\n".join(credits))
+        open("credits2.txt", "w", encoding="utf-8").write("\n".join(credits))
