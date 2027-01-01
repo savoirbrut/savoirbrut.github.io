@@ -1,0 +1,59 @@
+"""Cherche sur Wikimedia Commons des photos libres par sujet du journal et les télécharge."""
+import json, os, re, time, urllib.parse, urllib.request
+
+UA = {"User-Agent": "OeilMedias/0.3 (https://github.com/savoirbrut/savoirbrut.github.io)"}
+LIBRE = re.compile(r"^(cc0|public domain|cc by(-sa)? [\d.]+)", re.I)
+SUJETS = {
+    "cachemire": ["Gurez valley snow", "Gurez Kashmir winter", "avalanche Kashmir rescue"],
+    "turquie": ["Erzurum Tortum road snow", "Erzurum winter road", "Tortum Erzurum"],
+    "ukraine": ["Ukrainian prisoners of war return 2026", "prisoner exchange Ukraine 2026"],
+    "cuba": ["Havana Casablanca harbour", "Cuban military vehicle Havana", "Havana Plaza de la Revolucion"],
+    "californie": ["California flood 2026", "Rose Parade Pasadena", "Camarillo debris flow"],
+    "nouvelan": ["Sydney New Year fireworks Harbour Bridge", "Auckland Sky Tower fireworks"],
+    "macron": ["Emmanuel Macron 2026 portrait", "Palais de l'Élysée"],
+    "changements": ["boîte aux lettres La Poste France", "timbre lettre verte"],
+    "crans": ["Crans-Montana Constellation memorial", "Crans-Montana hommage", "Crans-Montana village"],
+}
+
+def get(url):
+    for essai in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except Exception:
+            if essai == 4:
+                raise
+            time.sleep(10 * (essai + 1))
+
+def texte(m, k):
+    return " ".join(re.sub(r"<[^>]+>", "", m.get(k, {}).get("value", "")).split())
+
+credits, vus = [], set()
+for sujet, requetes in SUJETS.items():
+    os.makedirs(f"photos/{sujet}", exist_ok=True)
+    for q in requetes:
+        try:
+            p = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=20,
+                     gsrsearch=q + " filetype:bitmap", prop="imageinfo", iiprop="url|size|extmetadata", iiurlwidth=1920)
+            pages = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p))).get("query", {}).get("pages", {})
+            pris = 0
+            for page in sorted(pages.values(), key=lambda x: x["index"]):
+                i = page["imageinfo"][0]
+                m = i["extmetadata"]
+                licence = texte(m, "LicenseShortName")
+                if (page["title"] in vus or i["width"] < 1000 or not LIBRE.match(licence)
+                        or re.search(r"\b(nc|nd)\b", licence, re.I)):
+                    continue
+                vus.add(page["title"])
+                nom = f"{sujet}/{len(vus):03}.jpg"
+                open("photos/" + nom, "wb").write(get(i.get("thumburl") or i["url"]))
+                credits.append(" | ".join([nom, page["title"], texte(m, "DateTimeOriginal")[:20],
+                               texte(m, "Artist")[:80] or "auteur non précisé", licence, i["descriptionurl"]]))
+                pris += 1
+                time.sleep(1)
+                if pris == 5:
+                    break
+            print(sujet, q, pris, flush=True)
+        except Exception as x:
+            print(sujet, q, "erreur", x, flush=True)
+        open("credits.txt", "w", encoding="utf-8").write("\n".join(credits))

@@ -1,0 +1,22 @@
+name: Journal photos
+on:
+  push:
+    branches: ['journal-*']
+    paths: [journal/fetch.py]
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fetch.py
+        working-directory: journal
+      - working-directory: journal
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add photos credits.txt
+          git commit -m "Journal: photos libres et crédits"
+          git push
