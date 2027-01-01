@@ -4,15 +4,16 @@ import json, os, re, time, urllib.parse, urllib.request
 UA = {"User-Agent": "OeilMedias/0.3 (https://github.com/savoirbrut/savoirbrut.github.io)"}
 LIBRE = re.compile(r"^(cc0|public domain|cc by(-sa)? [\d.]+)", re.I)
 SUJETS = {
-    "cachemire": ["Gurez valley snow", "Gurez Kashmir winter", "avalanche Kashmir rescue"],
-    "turquie": ["Erzurum Tortum road snow", "Erzurum winter road", "Tortum Erzurum"],
-    "ukraine": ["Ukrainian prisoners of war return 2026", "prisoner exchange Ukraine 2026"],
-    "cuba": ["Havana Casablanca harbour", "Cuban military vehicle Havana", "Havana Plaza de la Revolucion"],
-    "californie": ["California flood 2026", "Rose Parade Pasadena", "Camarillo debris flow"],
-    "nouvelan": ["Sydney New Year fireworks Harbour Bridge", "Auckland Sky Tower fireworks"],
-    "macron": ["Emmanuel Macron 2026 portrait", "Palais de l'Élysée"],
-    "changements": ["boîte aux lettres La Poste France", "timbre lettre verte"],
-    "crans": ["Crans-Montana Constellation memorial", "Crans-Montana hommage", "Crans-Montana village"],
+    "cachemire": ["Gurez", "Dawar Gurez", "Kashmir snow village", "Srinagar snow"],
+    "montataire": ["Montataire", "Sapeurs-pompiers Oise", "Sapeurs-pompiers intervention nuit"],
+    "turquie": ["Tortum", "Erzurum snow", "Erzurum road"],
+    "ukraine": ["prisoner exchange Ukraine", "Ukrainian prisoners of war returned", "Kyiv 2026 damage"],
+    "cuba": ["Havana harbour Casablanca", "Havana Malecon", "Capitolio Havana", "Cuban soldiers"],
+    "californie": ["flood California street", "Rose Parade float", "Pasadena Colorado Boulevard", "Avila Beach pier"],
+    "nouvelan": ["Sydney New Year fireworks", "Auckland fireworks Sky Tower"],
+    "macron": ["Emmanuel Macron 2026", "Emmanuel Macron 2025", "Elysee Palace Paris"],
+    "changements": ["boite aux lettres La Poste", "La Poste facteur"],
+    "crans": ["Crans-Montana", "Grone Valais"],
 }
 
 def get(url):
@@ -20,7 +21,8 @@ def get(url):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 return r.read()
-        except Exception:
+        except Exception as x:
+            print("essai", essai, x, flush=True)
             if essai == 4:
                 raise
             time.sleep(10 * (essai + 1))
@@ -32,6 +34,7 @@ credits, vus = [], set()
 for sujet, requetes in SUJETS.items():
     os.makedirs(f"photos/{sujet}", exist_ok=True)
     for q in requetes:
+        time.sleep(3)
         try:
             p = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=20,
                      gsrsearch=q + " filetype:bitmap", prop="imageinfo", iiprop="url|size|extmetadata", iiurlwidth=1920)
@@ -50,8 +53,8 @@ for sujet, requetes in SUJETS.items():
                 credits.append(" | ".join([nom, page["title"], texte(m, "DateTimeOriginal")[:20],
                                texte(m, "Artist")[:80] or "auteur non précisé", licence, i["descriptionurl"]]))
                 pris += 1
-                time.sleep(1)
-                if pris == 5:
+                time.sleep(3)
+                if pris == 4:
                     break
             print(sujet, q, pris, flush=True)
         except Exception as x:
