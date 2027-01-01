@@ -38,13 +38,15 @@ for sujet, requetes in SUJETS.items():
         try:
             p = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=20,
                      gsrsearch=q + " filetype:bitmap", prop="imageinfo", iiprop="url|size|extmetadata", iiurlwidth=1920)
-            pages = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p))).get("query", {}).get("pages", {})
+            r = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
+            pages = r.get("query", {}).get("pages", {})
+            print(q, "résultats:", len(pages), [k for k in r if k != "query"], str(r.get("error") or r.get("warnings", ""))[:200], flush=True)
             pris = 0
             for page in sorted(pages.values(), key=lambda x: x["index"]):
                 i = page["imageinfo"][0]
                 m = i["extmetadata"]
                 licence = texte(m, "LicenseShortName")
-                if (page["title"] in vus or i["width"] < 1000 or not LIBRE.match(licence)
+                if (page["title"] in vus or page["title"].endswith((".pdf", ".tif", ".djvu")) or i["width"] < 1000 or not LIBRE.match(licence)
                         or re.search(r"\b(nc|nd)\b", licence, re.I)):
                     continue
                 vus.add(page["title"])
