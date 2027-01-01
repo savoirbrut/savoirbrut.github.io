@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: timeout 1500 python3 -u fetch.py 2>&1 | tee log.txt
+      - run: timeout 600 python3 -u fetch.py 2>&1 | tee log.txt || true
         shell: bash
         working-directory: journal
       - working-directory: journal
