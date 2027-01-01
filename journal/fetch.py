@@ -33,12 +33,19 @@ def texte(m, k):
 credits, vus = [], set()
 for sujet, requetes in SUJETS.items():
     os.makedirs(f"photos/{sujet}", exist_ok=True)
+    n = 0
     for q in requetes:
-        time.sleep(3)
+        if n >= 4:
+            break
+        time.sleep(5)
         try:
             p = dict(action="query", format="json", generator="search", gsrnamespace=6, gsrlimit=20,
                      gsrsearch=q + " filetype:bitmap", prop="imageinfo", iiprop="url|size|extmetadata", iiurlwidth=1920)
-            r = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
+            for essai in range(6):  # la recherche Commons répond souvent "too busy"
+                r = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
+                if "error" not in r:
+                    break
+                time.sleep(15)
             pages = r.get("query", {}).get("pages", {})
             print(q, "résultats:", len(pages), [k for k in r if k != "query"], str(r.get("error") or r.get("warnings", ""))[:200], flush=True)
             pris = 0
@@ -55,6 +62,7 @@ for sujet, requetes in SUJETS.items():
                 credits.append(" | ".join([nom, page["title"], texte(m, "DateTimeOriginal")[:20],
                                texte(m, "Artist")[:80] or "auteur non précisé", licence, i["descriptionurl"]]))
                 pris += 1
+                n += 1
                 time.sleep(3)
                 if pris == 4:
                     break
