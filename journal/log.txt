@@ -1,10 +1,22 @@
-cachemire Gurez 1
-cachemire Srinagar 3
-ukraine Kyiv 3
-cuba Havana 3
-somalie Mogadishu 3
-kenya Supreme Court of Kenya 1
-kenya Nairobi 3
-montataire Montataire 1
-macron Élysée Palace 3
-changements La Poste (France) 3
+Gurez valley résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
+cachemire Gurez valley 0
+Srinagar winter snow résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
+cachemire Srinagar winter snow 0
+Maidan Nezalezhnosti Kyiv résultats: 20 ['batchcomplete', 'continue'] 
+ukraine Maidan Nezalezhnosti Kyiv 4
+Malecon Havana résultats: 20 ['batchcomplete', 'continue'] 
+cuba Malecon Havana 4
+Mogadishu city résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
+somalie Mogadishu city 0
+Mogadishu market résultats: 0 ['error', 'servedby'] {'code': 'cirrussearch-too-busy-error', 'info': 'Search is currently too busy. Please try again later.', '*': 'See https://commons.wikimedia.org/w/api.php for API usage. Subscribe to the mediawiki-api
+somalie Mogadishu market 0
+Supreme Court Kenya building résultats: 3 ['batchcomplete'] 
+kenya Supreme Court Kenya building 3
+Nairobi skyline résultats: 20 ['batchcomplete', 'continue'] 
+kenya Nairobi skyline 4
+Montataire résultats: 20 ['batchcomplete', 'continue'] 
+montataire Montataire 4
+Emmanuel Macron portrait résultats: 20 ['batchcomplete', 'continue'] 
+macron Emmanuel Macron portrait 4
+boite aux lettres jaune La Poste résultats: 8 ['batchcomplete'] 
+changements boite aux lettres jaune La Poste 4
