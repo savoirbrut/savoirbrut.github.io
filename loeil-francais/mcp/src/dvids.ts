@@ -16,7 +16,9 @@ async function call(path: string, params: URLSearchParams, fetchFn: Fetch): Prom
   if (!response.ok) {
     // Le motif de DVIDS, sans jamais laisser passer la clé.
     const why = (await response.text().catch(() => "")).split(params.get("api_key")!).join("***").slice(0, 300);
-    throw new Error("DVIDS: HTTP " + response.status + (response.status === 403 ? " (clé refusée)" : "") + " " + why);
+    const k = params.get("api_key")!;  // forme seulement, jamais la valeur
+    const shape = response.status === 403 ? ` [clé : ${k.length} caractères, préfixe key- ${k.startsWith("key-") ? "oui" : "non"}, espaces ou guillemets ${/[\s"']/.test(k) ? "oui" : "non"}]` : "";
+    throw new Error("DVIDS: HTTP " + response.status + (response.status === 403 ? " (clé refusée)" : "") + " " + why + shape);
   }
   return response.json();
 }
