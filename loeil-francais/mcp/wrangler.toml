@@ -16,3 +16,8 @@ simple = { limit = 60, period = 60 }
 name = "GLOBAL_LIMIT"
 namespace_id = "2602"
 simple = { limit = 120, period = 60 }
+
+# Les clés ont été saisies dans les variables de compilation : on les copie dans les secrets du Worker
+# pendant la compilation Cloudflare (sans effet en local). À retirer si elles sont saisies dans Variables and Secrets.
+[build]
+command = 'if [ -n "$WORKERS_CI" ]; then for k in DVIDS_API_KEY YOUTUBE_API_KEY; do v=$(printenv "$k") || continue; printf %s "$v" | npx wrangler secret put "$k" || exit 1; done; fi'
