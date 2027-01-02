@@ -13,7 +13,11 @@ type Fetch = (url: string) => Promise<Response>;
 async function call(path: string, params: URLSearchParams, fetchFn: Fetch): Promise<any> {
   // Ne jamais mettre l'URL dans une erreur : elle contient la clé.
   const response = await fetchFn(API + path + "?" + params);
-  if (!response.ok) throw new Error("DVIDS: HTTP " + response.status + (response.status === 403 ? " (clé refusée)" : ""));
+  if (!response.ok) {
+    // Le motif de DVIDS, sans jamais laisser passer la clé.
+    const why = (await response.text().catch(() => "")).split(params.get("api_key")!).join("***").slice(0, 300);
+    throw new Error("DVIDS: HTTP " + response.status + (response.status === 403 ? " (clé refusée)" : "") + " " + why);
+  }
   return response.json();
 }
 
@@ -27,7 +31,7 @@ function videoFile(files: any[]): string | undefined {
 }
 
 export async function searchDvids(q: DvidsQuery, key: string, fetchFn: Fetch): Promise<Resource[]> {
-  const params = new URLSearchParams({ api_key: key, max_results: String(q.max_results), sort: "publishdate", sortdir: "desc", thumb_width: "480", thumb_height: "360" });
+  const params = new URLSearchParams({ api_key: key.trim(), max_results: String(q.max_results), sort: "publishdate", sortdir: "desc", thumb_width: "480", thumb_height: "360" });
   for (const type of q.media_type === "all" ? ["image", "video"] : [q.media_type]) params.append("type[]", type);
   if (q.query) params.set("q", q.query);
   if (q.country) params.set("country", q.country);
@@ -39,7 +43,7 @@ export async function searchDvids(q: DvidsQuery, key: string, fetchFn: Fetch): P
   return Promise.all((found.results ?? []).map(async (hit: any): Promise<Resource> => {
     let asset: any = {};
     try {
-      asset = (await call("/asset", new URLSearchParams({ api_key: key, id: String(hit.id) }), fetchFn)).results ?? {};
+      asset = (await call("/asset", new URLSearchParams({ api_key: key.trim(), id: String(hit.id) }), fetchFn)).results ?? {};
     } catch { /* Sans fiche détaillée : lien vers la page seulement. */ }
     const isVideo = String(hit.type) === "video";
     // DVIDS écrit "Courtesy ..." quand l'auteur n'est pas un militaire identifié : droits non établis.
